@@ -40,7 +40,9 @@ final class InputFiles implements Filter
         return true;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function getFiles(): array
     {
         return array_keys($this->files);

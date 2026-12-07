@@ -229,7 +229,9 @@ class RuleSet implements IteratorAggregate
         return new ArrayIterator($result);
     }
 
-    /** @return list<FileAware> */
+    /**
+     * @return list<FileAware>
+     */
     public function getFileRules(): array
     {
         return $this->fileRules;
