@@ -19,6 +19,7 @@
 namespace PHPMD\TextUI;
 
 use PHPMD\AbstractTestCase;
+use PHPMD\Parser;
 use PHPMD\Utility\Paths;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -29,6 +30,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * Test case for the {@link \PHPMD\TextUI\Command} class.
  */
 #[CoversClass(Command::class)]
+#[CoversClass(Parser::class)]
 class CommandTest extends AbstractTestCase
 {
     /**
@@ -227,6 +229,31 @@ class CommandTest extends AbstractTestCase
         static::assertStringNotContainsString(':3  ExcessiveLineLength', $output);
         static::assertStringContainsString(':5  ExcessiveLineLength', $output);
         static::assertSame(2, substr_count($output, 'The line is 121 characters long.'));
+    }
+
+    public function testExcessiveLineLengthUsesCachedViolations(): void
+    {
+        $prefix = uniqid('phpmd-line-cache-', true);
+        $source = self::createTempFileUri($prefix . '.php');
+        $cache = self::createTempFileUri($prefix . '.cache.php');
+        file_put_contents($source, "<?php\n// " . str_repeat('x', 120) . "\n");
+
+        $options = [
+            'paths' => [$source],
+            '--ruleset' => ['codesize'],
+            '--cache' => true,
+            '--cache-file' => $cache,
+            '--no-progress' => true,
+        ];
+
+        $first = new CommandTester(new Command());
+        static::assertSame(Command::INVALID, $first->execute($options));
+        static::assertStringContainsString('ExcessiveLineLength', $first->getDisplay());
+
+        $second = new CommandTester(new Command());
+        static::assertSame(Command::INVALID, $second->execute($options));
+        static::assertStringContainsString(':2  ExcessiveLineLength', $second->getDisplay());
+        static::assertStringContainsString('The line is 123 characters long.', $second->getDisplay());
     }
 
     public function testMainGenerateBaseline(): void
