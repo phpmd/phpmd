@@ -204,6 +204,31 @@ class CommandTest extends AbstractTestCase
         ];
     }
 
+    public function testExcessiveLineLengthChecksFilesWithoutDeclarations(): void
+    {
+        $source = self::createTempFileUri(uniqid('phpmd-line-length-', true) . '.php');
+        file_put_contents(
+            $source,
+            "<?php\r\n"
+            . str_repeat(' ', 4) . '// ' . str_repeat('é', 114) . "\r\n"
+            . '// ' . str_repeat('a', 117) . "\r\n"
+            . "?>\r"
+            . '<p>' . str_repeat('x', 114) . '</p>'
+        );
+
+        $tester = new CommandTester(new Command());
+        static::assertSame(Command::INVALID, $tester->execute([
+            'paths' => [$source],
+            '--ruleset' => ['codesize'],
+            '--no-progress' => true,
+        ]));
+        $output = $tester->getDisplay();
+        static::assertStringContainsString(':2  ExcessiveLineLength', $output);
+        static::assertStringNotContainsString(':3  ExcessiveLineLength', $output);
+        static::assertStringContainsString(':5  ExcessiveLineLength', $output);
+        static::assertSame(2, substr_count($output, 'The line is 121 characters long.'));
+    }
+
     public function testMainGenerateBaseline(): void
     {
         $path = realpath(self::createFileUri('source/source_with_anonymous_class.php'));

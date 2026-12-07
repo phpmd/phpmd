@@ -34,6 +34,7 @@ use PHPMD\Node\MethodNode;
 use PHPMD\Node\TraitNode;
 use PHPMD\Rule\ClassAware;
 use PHPMD\Rule\EnumAware;
+use PHPMD\Rule\FileAware;
 use PHPMD\Rule\FunctionAware;
 use PHPMD\Rule\InterfaceAware;
 use PHPMD\Rule\MethodAware;
@@ -79,6 +80,9 @@ class RuleSet implements IteratorAggregate
         InterfaceAware::class => InterfaceNode::class,
         MethodAware::class => MethodNode::class,
     ];
+
+    /** @var list<FileAware> */
+    private array $fileRules = [];
 
     /**
      * Mapping of rules that apply to a concrete code node type.
@@ -214,7 +218,7 @@ class RuleSet implements IteratorAggregate
     public function getRules(): ArrayIterator
     {
         $result = [];
-        foreach ($this->rules as $rules) {
+        foreach ([...$this->rules, $this->fileRules] as $rules) {
             foreach ($rules as $rule) {
                 if (!in_array($rule, $result, true)) {
                     $result[] = $rule;
@@ -225,11 +229,21 @@ class RuleSet implements IteratorAggregate
         return new ArrayIterator($result);
     }
 
+    /** @return list<FileAware> */
+    public function getFileRules(): array
+    {
+        return $this->fileRules;
+    }
+
     /**
      * Adds a new rule to this rule-set.
      */
     public function addRule(Rule $rule): void
     {
+        if ($rule instanceof FileAware && !in_array($rule, $this->fileRules, true)) {
+            $this->fileRules[] = $rule;
+        }
+
         foreach ($this->applyTo as $applyTo => $type) {
             if ($rule instanceof $applyTo) {
                 $this->rules[$type][] = $rule;

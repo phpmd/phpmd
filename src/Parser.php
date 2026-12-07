@@ -116,7 +116,29 @@ final class Parser extends AbstractASTVisitor implements CodeAwareGenerator
         if ($progressListener) {
             $this->pdepend->addProcessListener($progressListener);
         }
+        $fileRules = [];
+        foreach ($this->ruleSets as $ruleSet) {
+            foreach ($ruleSet->getFileRules() as $rule) {
+                $fileRules[] = $rule;
+            }
+        }
+
+        $inputFiles = $fileRules === [] ? null : new InputFiles();
+        if ($inputFiles !== null) {
+            $this->pdepend->addFileFilter($inputFiles);
+        }
+
         $this->pdepend->analyze();
+
+        foreach ($inputFiles?->getFiles() ?? [] as $fileName) {
+            if ($this->fileFilter?->isFileModified($fileName) === false) {
+                continue;
+            }
+
+            foreach ($fileRules as $rule) {
+                $rule->applyToFile($fileName, $report);
+            }
+        }
 
         foreach ($this->pdepend->getExceptions() as $exception) {
             $report->addError(new ProcessingError($exception->getMessage()));

@@ -28,6 +28,7 @@ Code Size Rules
 
 - `CyclomaticComplexity <codesize.html#cyclomaticcomplexity>`_: Complexity is determined by the number of decision points in a method plus one for the method entry. The decision points are 'if', 'while', 'for', and 'case labels'. Generally, 1-4 is low complexity, 5-7 indicates moderate complexity, 8-10 is high complexity, and 11+ is very high complexity.
 - `NPathComplexity <codesize.html#npathcomplexity>`_: The NPath complexity of a method is the number of acyclic execution paths through that method. A threshold of 200 is generally considered the point where measures should be taken to reduce complexity.
+- `ExcessiveLineLength <codesize.html#excessivelinelength>`_: Reports physical source lines longer than the configured maximum.
 - `ExcessiveMethodLength <codesize.html#excessivemethodlength>`_: Violations of this rule usually indicate that the method is doing too much. Try to reduce the method size by creating helper methods and removing any copy/pasted code.
 - `ExcessiveClassLength <codesize.html#excessiveclasslength>`_: Long Class files are indications that the class may be trying to do too much. Try to break it down, and reduce the size to something manageable.
 - `ExcessiveParameterList <codesize.html#excessiveparameterlist>`_: Long parameter lists can indicate that a new object should be created to wrap the numerous parameters. Basically, try to group the parameters together.
