@@ -42,9 +42,18 @@ class ResultCacheKeyFactory
     private function createRuleHashes(array $ruleSetList): array
     {
         $result = [];
-        foreach ($ruleSetList as $ruleSet) {
-            foreach ($ruleSet->getRules() as $rule) {
-                $result[$rule::class] = hash('sha1', serialize($rule));
+        foreach ($ruleSetList as $ruleSetIndex => $ruleSet) {
+            foreach ($ruleSet->getRules() as $ruleIndex => $rule) {
+                $ruleHash = hash('sha1', serialize($rule));
+                $result[$rule::class] = $ruleHash;
+
+                $exclusions = $ruleSet->getRuleExclusions($rule);
+                if ($exclusions !== []) {
+                    $result["exclude-pattern:$ruleSetIndex:$ruleIndex"] = hash(
+                        'sha1',
+                        $ruleHash . serialize($exclusions)
+                    );
+                }
             }
         }
 

@@ -204,6 +204,73 @@ class CommandTest extends AbstractTestCase
         ];
     }
 
+    #[DataProvider('dataProviderRuleExcludePattern')]
+    public function testRuleExcludePatternInvalidatesCache(string $extension, string $template): void
+    {
+        $prefix = uniqid('phpmd-rule-exclude-', true);
+        $source = self::createTempFileUri($prefix . '.php');
+        $ruleset = self::createTempFileUri($prefix . '.' . $extension);
+        $cache = self::createTempFileUri($prefix . '.cache.php');
+
+        file_put_contents($source, <<<'PHP'
+        <?php
+        class Fixture
+        {
+            public function bad_method()
+            {
+                $bad_variable = 1;
+                return $bad_variable;
+            }
+        }
+        PHP);
+
+        $options = [
+            'paths' => [$source],
+            '--format' => 'text',
+            '--ruleset' => [$ruleset],
+            '--cache' => true,
+            '--cache-file' => $cache,
+            '--no-progress' => true,
+        ];
+
+        file_put_contents($ruleset, sprintf($template, basename($source)));
+        $tester = new CommandTester(new Command());
+        static::assertSame(Command::INVALID, $tester->execute($options));
+        static::assertStringContainsString('CamelCaseVariableName', $tester->getDisplay());
+        static::assertStringNotContainsString('CamelCaseMethodName', $tester->getDisplay());
+        static::assertFileExists($cache);
+
+        file_put_contents($ruleset, sprintf($template, 'other.php'));
+        $tester = new CommandTester(new Command());
+        static::assertSame(Command::INVALID, $tester->execute($options));
+        static::assertStringContainsString('CamelCaseVariableName', $tester->getDisplay());
+        static::assertStringContainsString('CamelCaseMethodName', $tester->getDisplay());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function dataProviderRuleExcludePattern(): array
+    {
+        return [
+            'XML' => ['xml', <<<'XML'
+            <ruleset name="Scoped exclusion">
+                <rule ref="rulesets/controversial.xml/CamelCaseMethodName">
+                    <exclude-pattern>unused.php</exclude-pattern>
+                    <exclude-pattern>%s</exclude-pattern>
+                </rule>
+                <rule ref="rulesets/controversial.xml/CamelCaseVariableName"/>
+            </ruleset>
+            XML],
+            'YAML' => ['yaml', <<<'YAML'
+            name: Scoped exclusion
+            rules:
+              - ref: rulesets/controversial.xml/CamelCaseMethodName
+              - name: CamelCaseMethodName
+                exclude-pattern: ['unused.php', '%s']
+              - ref: rulesets/controversial.xml/CamelCaseVariableName
+            YAML],
+        ];
+    }
+
     public function testMainGenerateBaseline(): void
     {
         $path = realpath(self::createFileUri('source/source_with_anonymous_class.php'));
