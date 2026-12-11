@@ -103,6 +103,32 @@ This rule has the following properties:
 | maximum                           | 200           | The npath reporting threshold |
 +-----------------------------------+---------------+-------------------------------+
 
+ExcessiveLineLength
+===================
+
+Reports each physical line longer than the configured ``maximum``, which
+defaults to 120 characters. The count includes indentation, comments,
+strings, and embedded HTML. Tabs count as one character and line endings
+are excluded. The rule analyzes files on disk and reports at file scope.
+Declaration-level suppressions do not apply.
+
+This rule has the following properties:
+
++---------+---------------+----------------------------------------+
+| Name    | Default Value | Description                            |
++=========+===============+========================================+
+| maximum | 120           | Maximum number of characters in a line |
++---------+---------------+----------------------------------------+
+
+To customize the limit in a YAML ruleset:
+
+.. code-block:: yaml
+
+  rules:
+    - ref: ExcessiveLineLength
+      properties:
+        maximum: 100
+
 ExcessiveMethodLength
 =====================
 

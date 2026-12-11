@@ -49,6 +49,7 @@ use PHPMD\Node\InterfaceNode;
 use PHPMD\Node\MethodNode;
 use PHPMD\Node\TraitNode;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
+use PHPMD\Rule\Design\ExcessiveClassComplexity;
 use PHPMD\Rule\Design\TooManyPublicMethods;
 use RuntimeException;
 
@@ -59,6 +60,7 @@ use RuntimeException;
  */
 #[SuppressWarnings(TooManyPublicMethods::class)]
 #[SuppressWarnings(CouplingBetweenObjects::class)]
+#[SuppressWarnings(ExcessiveClassComplexity::class)]
 final class Parser extends AbstractASTVisitor implements CodeAwareGenerator
 {
     /**
@@ -116,10 +118,41 @@ final class Parser extends AbstractASTVisitor implements CodeAwareGenerator
         if ($progressListener) {
             $this->pdepend->addProcessListener($progressListener);
         }
+        $inputFiles = $this->prepareFileRules();
         $this->pdepend->analyze();
+        $this->applyFileRules($inputFiles, $report);
 
         foreach ($this->pdepend->getExceptions() as $exception) {
             $report->addError(new ProcessingError($exception->getMessage()));
+        }
+    }
+
+    private function prepareFileRules(): ?InputFiles
+    {
+        foreach ($this->ruleSets as $ruleSet) {
+            if ($ruleSet->getFileRules() !== []) {
+                $inputFiles = new InputFiles();
+                $this->pdepend->addFileFilter($inputFiles);
+
+                return $inputFiles;
+            }
+        }
+
+        return null;
+    }
+
+    private function applyFileRules(?InputFiles $inputFiles, Report $report): void
+    {
+        foreach ($inputFiles?->getFiles() ?? [] as $fileName) {
+            if ($this->fileFilter?->isFileModified($fileName) === false) {
+                continue;
+            }
+
+            foreach ($this->ruleSets as $ruleSet) {
+                foreach ($ruleSet->getFileRules() as $rule) {
+                    $rule->applyToFile($fileName, $report);
+                }
+            }
         }
     }
 
