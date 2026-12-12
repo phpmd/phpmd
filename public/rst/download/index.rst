@@ -93,7 +93,7 @@ PHPMD relies on the following software products:
 - `PDepend >= 3.0.0`__
 - `PHP >= 8.1`__
 
-__ https://github.com/phpmd/phpmd/blob/master/UPGRADING.md
+__ https://github.com/phpmd/phpmd/blob/3.x/UPGRADING.md
 __ https://keys.openpgp.org/search?q=pgp%40phpmd.org
 __ https://keys.openpgp.org/
 __ https://phar.io
