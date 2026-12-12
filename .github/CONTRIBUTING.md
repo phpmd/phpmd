@@ -12,7 +12,7 @@ if you have found a bug or have an idea for a feature
 There are a few guidelines that we need contributors to follow, so that we have a
 chance of keeping on top of things.
 
-* The code must follow the [coding standard](https://github.com/phpmd/phpmd/blob/master/phpcs.xml.dist), that is based on [PSR-2 coding standard](http://www.php-fig.org/psr/psr-2/) with additional rules.
+* The code must follow the [coding standard](https://github.com/phpmd/phpmd/blob/3.x/phpcs.xml.dist), that is based on [PSR-2 coding standard](http://www.php-fig.org/psr/psr-2/) with additional rules.
 * All code changes should be covered by unit tests
 
 Issues
@@ -27,7 +27,7 @@ Issues
 Coding Standard
 ---------------
 
-Make sure your code changes comply with the [coding standard](https://github.com/phpmd/phpmd/blob/master/phpcs.xml.dist) by
+Make sure your code changes comply with the [coding standard](https://github.com/phpmd/phpmd/blob/3.x/phpcs.xml.dist) by
 using [PHP Codesniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer)
 from within your PHPMD folder:
 

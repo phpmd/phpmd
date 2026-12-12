@@ -13,16 +13,16 @@ https://phpmd.org
    :target: https://packagist.org/packages/phpmd/phpmd
    :alt: License
 
-.. image:: https://codecov.io/gh/phpmd/phpmd/branch/master/graph/badge.svg?token=XrBrvTLJeE
+.. image:: https://codecov.io/gh/phpmd/phpmd/branch/3.x/graph/badge.svg?token=XrBrvTLJeE
    :target: https://codecov.io/gh/phpmd/phpmd
    :alt: Codecov Status
 
-.. image:: https://scrutinizer-ci.com/g/phpmd/phpmd/badges/build.png?b=master
-   :target: https://scrutinizer-ci.com/g/phpmd/phpmd/build-status/master
+.. image:: https://scrutinizer-ci.com/g/phpmd/phpmd/badges/build.png?b=3.x
+   :target: https://scrutinizer-ci.com/g/phpmd/phpmd/build-status/3.x
    :alt: Scrutinizer Build Status
 
-.. image:: https://scrutinizer-ci.com/g/phpmd/phpmd/badges/quality-score.png?b=master
-   :target: https://scrutinizer-ci.com/g/phpmd/phpmd/?branch=master
+.. image:: https://scrutinizer-ci.com/g/phpmd/phpmd/badges/quality-score.png?b=3.x
+   :target: https://scrutinizer-ci.com/g/phpmd/phpmd/?branch=3.x
    :alt: Scrutinizer Code Quality
 
 .. image:: https://badges.gitter.im/phpmd/community.svg
