@@ -10,13 +10,13 @@
     <meta name="keywords" content="PHPMD, PMD, Project Mess Detection, Design, Maintenance, Quality Assurence, Violations, Reporting" />
     <meta name="author" content="Manuel Pichler" />
     <meta name="language" content="en" />
-    <meta name="date" content="Thu, 10 Dec 2026 23:21:37 +0000" />
+    <meta name="date" content="Sat, 12 Dec 2026 20:56:57 +0000" />
     <meta name="robots" content="all" />
 
     <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/" />
     <meta name="DC.title" content="About" />
     <meta name="DC.creator" content="Manuel Pichler" />
-    <meta name="DC.date" content="Thu, 10 Dec 2026 23:21:37 +0000" />
+    <meta name="DC.date" content="Sat, 12 Dec 2026 20:56:57 +0000" />
     <meta name="DC.rights" content="BSD 3-Clause" />
 
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
@@ -47,8 +47,8 @@
 <p>This article describes how you can extend PHPMD with custom rule classes that
 can be used to detect design issues or errors in the analyzed source code.</p>
 <p>Let us start with some architecture basics behind PHPMD. All rules in PHPMD
-must at least implement the <a href="https://github.com/phpmd/phpmd/blob/master/src/Rule.php">\\PHPMD\\Rule</a> interface. You can also extend
-the abstract rule base class <a href="https://github.com/phpmd/phpmd/tree/master/rulesets">\\PHPMD\\AbstractRule</a> which already provides
+must at least implement the <a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule.php">\\PHPMD\\Rule</a> interface. You can also extend
+the abstract rule base class <a href="https://github.com/phpmd/phpmd/tree/3.x/rulesets">\\PHPMD\\AbstractRule</a> which already provides
 an implementation of all required infrastructure methods and application logic,
 so that the only task which is left to you is the implementation of the
 concrete validation code of your rule. To implement this validation-code the
@@ -67,7 +67,7 @@ class NoFunctions extends AbstractRule
     }
 }
 </code></pre>
-<p>The <code>apply()</code> method gets an instance of <a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> as
+<p>The <code>apply()</code> method gets an instance of <a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> as
 argument. This node instance represents the different high level code artifacts
 found in the analyzed source code. In this context high level artifact means
 <em>interfaces</em>, <em>classes</em>, <em>methods</em> and <em>functions</em>. But how do we tell PHPMD
@@ -77,10 +77,10 @@ problem PHPMD uses so-called marker interfaces. The only purpose of these
 interfaces is to label a rule class, which says: Hey I&#039;m interested in nodes
 of type class and interface, or I am interested in function artifacts. The
 following list shows the available marker interfaces:</p>
-<ul><li class="dash"><a href="https://github.com/phpmd/phpmd/blob/master/src/AbstractNode.php">\\PHPMD\\Rule\\ClassAware</a></li>
-<li class="dash"><a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/FunctionAware.php">\\PHPMD\\Rule\\EnumAware</a></li>
-<li class="dash"><a href="https://github.com/pdepend/pdepend/tree/master/src/main/php/PDepend/Source/AST">\\PHPMD\\Rule\\FunctionAware</a></li>
-<li class="dash"><a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/MethodAware.php">\\PHPMD\\Rule\\InterfaceAware</a></li>
+<ul><li class="dash"><a href="https://github.com/phpmd/phpmd/blob/3.x/src/AbstractNode.php">\\PHPMD\\Rule\\ClassAware</a></li>
+<li class="dash"><a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/FunctionAware.php">\\PHPMD\\Rule\\EnumAware</a></li>
+<li class="dash"><a href="https://github.com/pdepend/pdepend/tree/3.x/src/Source/AST">\\PHPMD\\Rule\\FunctionAware</a></li>
+<li class="dash"><a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/MethodAware.php">\\PHPMD\\Rule\\InterfaceAware</a></li>
 <li class="dash"><a href="https://github.com/phpmd/phpmd">\\PHPMD\\Rule\\MethodAware</a></li>
 <li class="dash"><a href="https://pmd.github.io/">\\PHPMD\\Rule\\TraitAware</a></li>
 </ul>
@@ -104,7 +104,7 @@ class NoFunctions extends AbstractRule implements FunctionAware
 <p>And because our coding guideline forbids functions every call to the <code>apply()</code>
 method will result in a rule violation. Such a violation can be reported to
 PHPMD through the <code>addViolation()</code> method. The rule inherits this helper
-method from it&#039;s parent class <a href="https://github.com/phpmd/phpmd/tree/master/rulesets">\\PHPMD\\AbstractRule</a>.</p>
+method from it&#039;s parent class <a href="https://github.com/phpmd/phpmd/tree/3.x/rulesets">\\PHPMD\\AbstractRule</a>.</p>
 <pre><code class="php">class NoFunctions // ...
 {
     public function apply(AbstractNode $node): void
@@ -145,7 +145,7 @@ rule. The most important elements of a rule configuration are:</p>
 </code></pre>
 <p>The previous listing shows a basic rule set file that configures all required
 settings for the created example rule. For more details on PHPMD&#039;s rule set
-file format you should take a look a the <a href="https://github.com/phpmd/phpmd/blob/master/src/AbstractNode.php">Create a custom rule set</a> tutorial.</p>
+file format you should take a look a the <a href="https://github.com/phpmd/phpmd/blob/3.x/src/AbstractNode.php">Create a custom rule set</a> tutorial.</p>
 <p>Finally the real world test. Let&#039;s assume we have saved the rule class in a
 file <code>src/Example/Rule/NoFunctions.php</code> that is autoloaded via Composer
 and we have saved the rule set in a file named <code>example-rule.xml</code>. Now we
@@ -162,13 +162,13 @@ simple and user friendly interface for PHP_Depend, we will show you in this
 section how to develop a rule class, that uses a software metric measured by
 <a href="https://pdepend.org/documentation/software-metrics.html">PDepend</a> as input data.</p>
 <p>In this section you will learn how to access software metrics for a given
-<a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> instance. And you will learn how to use PHPMD&#039;s
+<a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> instance. And you will learn how to use PHPMD&#039;s
 configuration backend in such a way, that thresholds and other settings can
 be customized without changing any PHP code. Additionally you will see how
 the information content of an error message can be improved.</p>
 <p>The first thing we need now is a software metric that we want to use as basis
 for the new rule. A complete and up2date list of available software metrics
-can be found PHP_Depend&#039;s <a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/FunctionAware.php">metric catalog</a>. For this article we choose the
+can be found PHP_Depend&#039;s <a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/FunctionAware.php">metric catalog</a>. For this article we choose the
 <a href="https://pdepend.org/documentation/software-metrics.html">Number of Public Methods (npm)</a> metric and we define an upper and a lower
 threshold for our rule. The upper threshold is <code>10</code>, because we think a class
 with more public methods exposes to much of its privates and should be
@@ -176,7 +176,7 @@ refactored into two or more classes. For the lower threshold we choose <code>1</
 because a class without any public method does not expose any service to
 surrounding application.</p>
 <p>The following code listing shows the entire rule class skeleton. As you can
-see, this class implements the <a href="https://github.com/phpmd/phpmd/blob/master/src/AbstractNode.php">\\PHPMD\\Rule\\ClassAware</a> interface, so that
+see, this class implements the <a href="https://github.com/phpmd/phpmd/blob/3.x/src/AbstractNode.php">\\PHPMD\\Rule\\ClassAware</a> interface, so that
 PHPMD knows that this rule will only be called for classes.</p>
 <pre><code class="php">namespace Example\Rule;
 
@@ -199,7 +199,7 @@ class NumberOfPublicMethods extends AbstractRule implements ClassAware
 is associated with the given node instance. All software metrics calculated for
 a node object can directly be accessed through the <code>getMetric()</code> method of the
 node instance. This method takes a single parameter, the abbreviation/acronym
-of the metric as documented in PHP_Depends <a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/FunctionAware.php">metric catalog</a>.</p>
+of the metric as documented in PHP_Depends <a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/FunctionAware.php">metric catalog</a>.</p>
 <pre><code class="php">class NumberOfPublicMethods extends AbstractRule implements ClassAware
 {
     const MINIMUM = 1,
@@ -351,7 +351,7 @@ source code. The ability to access PHP_Depend&#039;s abstract syntax tree gives 
 the most powerful way to write rules for PHPMD, because you can analyze nearly
 all aspects of the software under test. The syntax tree can be accessed through
 the <code>getFirstChildOfType()</code> and <code>findChildrenOfType()</code> methods of the
-<a href="https://github.com/phpmd/phpmd/blob/master/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> class.</p>
+<a href="https://github.com/phpmd/phpmd/blob/3.x/src/Rule/MethodAware.php">\\PHPMD\\AbstractNode</a> class.</p>
 <p>In this example we will implement a rule that detects the usage of the new and
 controversial PHP feature <code>goto</code>. Because we all know and agree that <code>goto</code>
 was already bad in Basic, we would like to prevent our developers from using
@@ -359,7 +359,7 @@ the bad feature. Therefore we implement a PHPMD rule, that searches through
 PHP_Depend&#039;s for the <code>goto</code> language construct.</p>
 <p>Because the <code>goto</code> statement cannot be found in classes and interfaces, but
 in methods and functions, the new rule class must implement the two marker
-interfaces <a href="https://github.com/pdepend/pdepend/tree/master/src/main/php/PDepend/Source/AST">\\PHPMD\\Rule\\FunctionAware</a> and <a href="https://github.com/phpmd/phpmd">\\PHPMD\\Rule\\MethodAware</a>.</p>
+interfaces <a href="https://github.com/pdepend/pdepend/tree/3.x/src/Source/AST">\\PHPMD\\Rule\\FunctionAware</a> and <a href="https://github.com/phpmd/phpmd">\\PHPMD\\Rule\\MethodAware</a>.</p>
 <pre><code class="php">namespace PHPMD\Rule\Design;
 
 use PHPMD\AbstractNode;
@@ -419,9 +419,9 @@ at <a href="">GitHub</a> or open a pull request.</p>
 </div>
 
 <div id="formats">
-        <a href="https://raw.githubusercontent.com/phpmd/phpmd/master/public/rst/documentation/writing-a-phpmd-rule.rst">Source</a>
+        <a href="https://raw.githubusercontent.com/phpmd/phpmd/3.x/public/rst/documentation/writing-a-phpmd-rule.rst">Source</a>
     |
-    <a href="https://github.com/phpmd/phpmd/edit/master/public/rst/documentation/writing-a-phpmd-rule.rst">Edit</a>
+    <a href="https://github.com/phpmd/phpmd/edit/3.x/public/rst/documentation/writing-a-phpmd-rule.rst">Edit</a>
 </div>
 
 <script>

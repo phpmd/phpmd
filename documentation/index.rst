@@ -46,7 +46,7 @@ command supports these options:
 - ``--preserve-behavior`` - lower the configured thresholds of rules that
   reported values equal to the threshold in PHPMD 2 by one, so the same values
   are still reported. See the
-  `upgrade guide <https://github.com/phpmd/phpmd/blob/master/UPGRADING.md>`_.
+  `upgrade guide <https://github.com/phpmd/phpmd/blob/3.x/UPGRADING.md>`_.
 - ``--dry-run`` - print the migrated configuration instead of writing it.
 - ``--force`` - overwrite the output file if it already exists.
 

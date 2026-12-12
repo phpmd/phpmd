@@ -21,7 +21,7 @@ A simple GitHub Actions workflow could look like this: ::
       runs-on: ubuntu-latest
       steps:
         - name: Checkout
-          uses: actions/checkout@v4
+          uses: actions/checkout@v7
 
         - name: Setup PHP environment
           uses: shivammathur/setup-php@v2
