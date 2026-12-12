@@ -98,6 +98,42 @@ This rule has the following properties:
 | exceptions                        |               | Comma-separated list of exceptions                         |
 +-----------------------------------+---------------+------------------------------------------------------------+
 
+To raise the minimum length to 4 while allowing ``$id`` and ``$xy``, import
+the ``naming`` rule set without ``ShortVariable`` and then reference the rule
+again with your properties. In a YAML rule set:
+
+.. code-block:: yaml
+
+  rules:
+    - ref: rulesets/naming.xml
+      exclude:
+        - ShortVariable
+    - ref: rulesets/naming.xml/ShortVariable
+      properties:
+        minimum: 4
+        exceptions: 'id,xy'
+
+The XML equivalent is:
+
+.. code-block:: xml
+
+  <rule ref="rulesets/naming.xml">
+      <exclude name="ShortVariable" />
+  </rule>
+  <rule ref="rulesets/naming.xml/ShortVariable">
+      <properties>
+          <property name="minimum" value="4" />
+          <property name="exceptions" value="id,xy" />
+      </properties>
+  </rule>
+
+Do not also pass the ``naming`` rule set itself on the command line next to
+your custom rule set (for example ``phpmd analyze src --ruleset naming,phpmd.xml``).
+That loads a second, unconfigured copy of ``ShortVariable``, so variables are
+reported twice: once with the default minimum length of 3 and without your
+exceptions, and once with your configuration. Pass only your custom rule set
+and import ``rulesets/naming.xml`` from within it, as shown above.
+
 LongVariable
 ============
 
