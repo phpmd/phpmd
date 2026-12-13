@@ -10,13 +10,13 @@
     <meta name="keywords" content="PHPMD, PMD, Project Mess Detection, Design, Maintenance, Quality Assurence, Violations, Reporting" />
     <meta name="author" content="Manuel Pichler" />
     <meta name="language" content="en" />
-    <meta name="date" content="Sat, 12 Dec 2026 20:56:57 +0000" />
+    <meta name="date" content="Sun, 13 Dec 2026 07:29:00 +0000" />
     <meta name="robots" content="all" />
 
     <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/" />
     <meta name="DC.title" content="About" />
     <meta name="DC.creator" content="Manuel Pichler" />
-    <meta name="DC.date" content="Sat, 12 Dec 2026 20:56:57 +0000" />
+    <meta name="DC.date" content="Sun, 13 Dec 2026 07:29:00 +0000" />
     <meta name="DC.rights" content="BSD 3-Clause" />
 
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
@@ -86,6 +86,35 @@ interface Fo {
 </code></pre>
 <p>This rule has the following properties:</p>
 <table><tr><th>Name</th><th>Default Value</th><th>Description</th></tr><tr><td>minimum</td><td>3</td><td>Minimum length for a variable, property or parameter name.</td></tr><tr><td>exceptions</td><td></td><td>Comma-separated list of exceptions</td></tr></table>
+<p>To raise the minimum length to 4 while allowing <code>$id</code> and <code>$xy</code>, import
+the <code>naming</code> rule set without <code>ShortVariable</code> and then reference the rule
+again with your properties. In a YAML rule set:</p>
+<pre><code class="yaml">rules:
+  - ref: rulesets/naming.xml
+    exclude:
+      - ShortVariable
+  - ref: rulesets/naming.xml/ShortVariable
+    properties:
+      minimum: 4
+      exceptions: &#039;id,xy&#039;
+</code></pre>
+<p>The XML equivalent is:</p>
+<pre><code class="xml">&lt;rule ref=&quot;rulesets/naming.xml&quot;&gt;
+    &lt;exclude name=&quot;ShortVariable&quot; /&gt;
+&lt;/rule&gt;
+&lt;rule ref=&quot;rulesets/naming.xml/ShortVariable&quot;&gt;
+    &lt;properties&gt;
+        &lt;property name=&quot;minimum&quot; value=&quot;4&quot; /&gt;
+        &lt;property name=&quot;exceptions&quot; value=&quot;id,xy&quot; /&gt;
+    &lt;/properties&gt;
+&lt;/rule&gt;
+</code></pre>
+<p>Do not also pass the <code>naming</code> rule set itself on the command line next to
+your custom rule set (for example <code>phpmd analyze src --ruleset naming,phpmd.xml</code>).
+That loads a second, unconfigured copy of <code>ShortVariable</code>, so variables are
+reported twice: once with the default minimum length of 3 and without your
+exceptions, and once with your configuration. Pass only your custom rule set
+and import <code>rulesets/naming.xml</code> from within it, as shown above.</p>
 <a id="longvariable"></a>
 <h2>LongVariable</h2>
 <p>Since: PHPMD 0.2</p>
