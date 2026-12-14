@@ -172,6 +172,26 @@ by pattern.
   rules:
     - ref: rulesets/cleancode.xml
 
+Excluding files from a single rule
+==================================
+
+Put an ``exclude-pattern`` list on a rule entry to skip that rule for
+matching files. Other rules still analyze those files. Patterns match
+absolute paths and their directory fragments. To configure an imported
+rule, add an entry with its ``name`` after the import.
+
+.. code-block:: yaml
+
+  rules:
+    - ref: rulesets/controversial.xml
+    - name: CamelCaseMethodName
+      exclude-pattern:
+        - "tests/"
+
+JSON and PHP rule entries use the same ``exclude-pattern`` list. In XML,
+add one ``<exclude-pattern>`` element per pattern inside the ``<rule>``
+element.
+
 XML configuration format
 =========================
 

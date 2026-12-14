@@ -19,6 +19,7 @@
 namespace PHPMD;
 
 use ArrayAccess;
+use PDepend\Input\ExcludePathFilter;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Exception\RuleByNameNotFoundException;
 use PHPMD\Exception\RuleClassFileNotFoundException;
@@ -266,9 +267,12 @@ class RuleSetFactory
         RuleSet $ruleSet,
         array|ArrayAccess|SimpleXMLElement $ruleSetNode,
     ): void {
-        foreach ($this->parseRuleSetReference($ruleSetNode) as $rule) {
+        $reference = $this->parseRuleSetReference($ruleSetNode);
+        $filters = $this->parseRuleExclusions($ruleSetNode);
+        foreach ($reference as $rule) {
             if ($this->isIncluded($rule, $ruleSetNode)) {
                 $ruleSet->addRule($rule);
+                $ruleSet->addRuleExclusions($rule, [...$reference->getRuleExclusions($rule), ...$filters]);
             }
         }
     }
@@ -369,6 +373,7 @@ class RuleSetFactory
 
         if ($rule->getPriority() <= $this->minimumPriority && $rule->getPriority() >= $this->maximumPriority) {
             $ruleSet->addRule($rule);
+            $ruleSet->addRuleExclusions($rule, $this->parseRuleExclusions($ruleNode));
         }
     }
 
@@ -508,6 +513,10 @@ class RuleSetFactory
 
         if ($rule->getPriority() <= $this->minimumPriority && $rule->getPriority() >= $this->maximumPriority) {
             $ruleSet->addRule($rule);
+            $ruleSet->addRuleExclusions($rule, [
+                ...$ruleSetRef->getRuleExclusions($rule),
+                ...$this->parseRuleExclusions($ruleNode),
+            ]);
         }
     }
 
@@ -619,9 +628,42 @@ class RuleSetFactory
         try {
             $rule = $ruleSet->getRuleByName($ruleName);
             $this->parseRuleProperties($rule, $ruleNode);
+            $ruleSet->addRuleExclusions($rule, $this->parseRuleExclusions($ruleNode));
         } catch (RuleByNameNotFoundException) {
             return;
         }
+    }
+
+    /**
+     * @param array<mixed>|ArrayAccess<string, mixed>|SimpleXMLElement $ruleNode
+     * @return list<ExcludePathFilter>
+     * @throws RuntimeException
+     */
+    private function parseRuleExclusions(array|ArrayAccess|SimpleXMLElement $ruleNode): array
+    {
+        $values = $ruleNode instanceof SimpleXMLElement
+            ? ($ruleNode->{'exclude-pattern'} ?? [])
+            : ($ruleNode['exclude-pattern'] ?? []);
+
+        if (!is_iterable($values)) {
+            throw new RuntimeException('Invalid rule exclude-pattern must be a list');
+        }
+
+        $patterns = [];
+        foreach ($values as $value) {
+            if ($value instanceof SimpleXMLElement) {
+                $value = (string) $value;
+            }
+            if (!is_string($value)) {
+                throw new RuntimeException('Invalid rule exclude-pattern entry');
+            }
+            $pattern = trim($value);
+            if ($pattern !== '') {
+                $patterns[] = $pattern;
+            }
+        }
+
+        return $patterns === [] ? [] : [new ExcludePathFilter($patterns)];
     }
 
     /**

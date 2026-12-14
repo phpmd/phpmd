@@ -22,6 +22,7 @@ use ArrayIterator;
 use InvalidArgumentException;
 use IteratorAggregate;
 use OutOfBoundsException;
+use PDepend\Input\ExcludePathFilter;
 use PDepend\Source\AST\ASTArtifact;
 use PDepend\Source\AST\ASTClassOrInterfaceRecursiveInheritanceException;
 use PHPMD\Exception\RuleByNameNotFoundException;
@@ -38,6 +39,7 @@ use PHPMD\Rule\FunctionAware;
 use PHPMD\Rule\InterfaceAware;
 use PHPMD\Rule\MethodAware;
 use PHPMD\Rule\TraitAware;
+use SplObjectStorage;
 
 /**
  * This class is a collection of concrete source analysis rules.
@@ -62,6 +64,9 @@ class RuleSet implements IteratorAggregate
 
     /** An optional description for this rule-set. */
     private string $description = '';
+
+    /** @var SplObjectStorage<Rule, list<ExcludePathFilter>>|null */
+    private ?SplObjectStorage $ruleExclusions = null;
 
     /** The violation report used by the rule-set. */
     private Report $report;
@@ -238,6 +243,27 @@ class RuleSet implements IteratorAggregate
     }
 
     /**
+     * @internal
+     * @param list<ExcludePathFilter> $filters
+     */
+    public function addRuleExclusions(Rule $rule, array $filters): void
+    {
+        if ($filters !== []) {
+            $this->ruleExclusions ??= new SplObjectStorage();
+            $this->ruleExclusions[$rule] = [...$this->getRuleExclusions($rule), ...$filters];
+        }
+    }
+
+    /**
+     * @internal
+     * @return list<ExcludePathFilter>
+     */
+    public function getRuleExclusions(Rule $rule): array
+    {
+        return $this->ruleExclusions[$rule] ?? [];
+    }
+
+    /**
      * Applies all registered rules that match against the concrete node type.
      *
      * @param AbstractNode<ASTArtifact> $node
@@ -255,11 +281,28 @@ class RuleSet implements IteratorAggregate
             return;
         }
 
+        $fileName = $this->ruleExclusions === null ? null : $node->getFileName();
+
         // Apply all rules to this node, the Parser filters out the suppressed violations
         foreach ($this->rules[$className] as $rule) {
+            if ($fileName !== null && $this->isRuleExcluded($rule, $fileName)) {
+                continue;
+            }
+
             $rule->setReport($this->report);
             $rule->apply($node);
         }
+    }
+
+    private function isRuleExcluded(Rule $rule, string $fileName): bool
+    {
+        foreach ($this->getRuleExclusions($rule) as $filter) {
+            if (!$filter->accept($fileName, $fileName)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

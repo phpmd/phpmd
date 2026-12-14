@@ -184,6 +184,9 @@ final class XmlConfigConverter
 
             return [...$rule, 'properties' => $properties];
         }
+        if ($childName === 'exclude-pattern') {
+            return [...$rule, $childName => [...(array) ($rule[$childName] ?? []), trim((string) $child)]];
+        }
         if ($childName === 'exclude') {
             return [...$rule, 'exclude' => [...(array) ($rule['exclude'] ?? []), trim((string) $child['name'])]];
         }
