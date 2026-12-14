@@ -181,7 +181,8 @@ final class ConfigMigrator
             return;
         }
 
-        $this->notes[] = "The referenced rule set {$match['file']} was not migrated, run the migration on it as well to do so.";
+        $this->notes[] = "The referenced rule set {$match['file']} was not migrated, "
+            . 'run the migration on it as well to do so.';
     }
 
     /**

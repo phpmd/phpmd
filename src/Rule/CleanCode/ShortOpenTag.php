@@ -33,7 +33,12 @@ use PHPMD\Rule\TraitAware;
  *
  * @link https://www.php.net/manual/en/ini.core.php#ini.short-open-tag
  */
-final class ShortOpenTag extends AbstractRule implements ClassAware, EnumAware, FunctionAware, InterfaceAware, TraitAware
+final class ShortOpenTag extends AbstractRule implements
+    ClassAware,
+    EnumAware,
+    FunctionAware,
+    InterfaceAware,
+    TraitAware
 {
     /**
      * Files that have already been scanned, so each file is only reported once

@@ -55,7 +55,8 @@ use ValueError;
  */
 #[AsCommand(
     name: 'analyze',
-    description: 'Analyzes source code for possible bugs, suboptimal code, overcomplicated expressions, unused parameters, methods & properties etc.',
+    description: 'Analyzes source code for possible bugs, suboptimal code, overcomplicated expressions, '
+        . 'unused parameters, methods & properties etc.',
 )]
 /**
  * @internal

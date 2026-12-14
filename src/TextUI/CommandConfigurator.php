@@ -242,7 +242,8 @@ final class CommandConfigurator
             'cache-strategy',
             null,
             InputOption::VALUE_REQUIRED,
-            'Sets the caching strategy to determine if a file is still fresh. Either `content` to base it on the file contents, or `timestamp` to base it on the file modified timestamp',
+            'Sets the caching strategy to determine if a file is still fresh. Either `content` to base it on '
+            . 'the file contents, or `timestamp` to base it on the file modified timestamp',
             $cacheStrategy,
             $cacheStrategies
         );

@@ -100,6 +100,21 @@ class Foo {
         </example>
     </rule>
 
+    <rule name="ExcessiveLineLength"
+          message="The line is {0} characters long. The configured maximum is {1}."
+          class="PHPMD\Rule\Design\ExcessiveLineLength"
+          externalInfoUrl="https://phpmd.org/rules/codesize.html#excessivelinelength">
+        <description>
+Reports each physical line longer than the configured maximum. The count includes indentation,
+comments, strings, and embedded HTML. Tabs count as one character and line endings are excluded.
+This rule analyzes files on disk.
+        </description>
+        <priority>3</priority>
+        <properties>
+            <property name="maximum" description="Maximum number of characters in a line" value="120"/>
+        </properties>
+    </rule>
+
     <rule name="ExcessiveMethodLength"
           since="0.1"
           message="The {0} {1}() has {2} lines of code. Current threshold is set to {3}. Avoid really long methods."
