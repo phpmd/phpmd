@@ -145,13 +145,14 @@ final class UnusedPrivateMethod extends AbstractRule implements ClassAware
         foreach ($class->getMethods() as $method) {
             $children = $method->getNode()->getChildren();
 
-            if (!isset($children[0], $children[1]) || !$children[1] instanceof ASTScope) {
+            // A return type sits between the formal parameters and the scope.
+            $parameters = $children[0] ?? null;
+            $scope = $children ? end($children) : null;
+
+            if (!$parameters instanceof ASTFormalParameters || !$scope instanceof ASTScope) {
                 continue;
             }
 
-            /** @var ASTFormalParameters $parameters */
-            $parameters = $children[0];
-            $scope = $children[1];
             $this->parametersForScope->offsetSet($scope, $parameters);
         }
 

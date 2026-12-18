@@ -176,6 +176,13 @@ class UnusedPrivateMethodTest extends AbstractTestCase
         $rule->apply($this->getClass());
     }
 
+    public function testRuleDoesNotApplyToSelfTypeInMethodWithReturnType(): void
+    {
+        $rule = new UnusedPrivateMethod();
+        $rule->setReport($this->getReportWithNoViolation());
+        $rule->apply($this->getClass());
+    }
+
     public function testRuleDoesNotApplyToStaticType(): void
     {
         $rule = new UnusedPrivateMethod();
