@@ -20,6 +20,7 @@ namespace PHPMD\Rule;
 
 use OutOfBoundsException;
 use PDepend\Source\AST\ASTArrayIndexExpression;
+use PDepend\Source\AST\ASTClass;
 use PDepend\Source\AST\ASTCompoundVariable;
 use PDepend\Source\AST\ASTExpression;
 use PDepend\Source\AST\ASTFieldDeclaration;
@@ -37,8 +38,10 @@ use PHPMD\AbstractNode;
 use PHPMD\AbstractRule;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Node\ClassNode;
+use PHPMD\Node\MethodNode;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
 use PHPMD\Utility\ExceptionsList;
+use PHPMD\Utility\Seeker;
 
 /**
  * This rule collects all private fields in a class that aren't used in any
@@ -133,13 +136,15 @@ final class UnusedPrivateField extends AbstractRule implements ClassAware
      */
     private function removeUsedFields(ClassNode $class): void
     {
-        foreach ($class->findChildrenOfType(ASTPropertyPostfix::class) as $postfix) {
-            if ($this->isInScopeOfClass($class, $postfix)) {
-                $this->removeUsedField($postfix);
+        foreach ([$class, ...$class->getImportedTraitMethods()] as $scope) {
+            foreach ($scope->findChildrenOfType(ASTPropertyPostfix::class) as $postfix) {
+                if ($this->belongsToScope($scope, $postfix) && $this->isInScopeOfClass($class, $postfix)) {
+                    $this->removeUsedField($postfix);
+                }
             }
-        }
 
-        $this->removeFieldsReadInStrings($class);
+            $this->removeFieldsReadInStrings($scope);
+        }
     }
 
     /**
@@ -151,13 +156,25 @@ final class UnusedPrivateField extends AbstractRule implements ClassAware
      * variable <b>$this</b> followed by the literal <b>-></b> (or <b>?-></b>)
      * and a literal that starts with the property name.
      */
-    private function removeFieldsReadInStrings(ClassNode $class): void
+    private function removeFieldsReadInStrings(ClassNode|MethodNode $scope): void
     {
         foreach ([ASTString::class, ASTHeredoc::class] as $type) {
-            foreach ($class->findChildrenOfType($type) as $string) {
-                $this->removeFieldsReadInString($string);
+            foreach ($scope->findChildrenOfType($type) as $string) {
+                if ($this->belongsToScope($scope, $string)) {
+                    $this->removeFieldsReadInString($string);
+                }
             }
         }
+    }
+
+    /**
+     * @param AbstractNode<PDependNode> $node
+     */
+    private function belongsToScope(ClassNode|MethodNode $scope, AbstractNode $node): bool
+    {
+        return $scope instanceof ClassNode
+            || Seeker::fromNode($node)->getParentOfType(ASTClass::class)?->getNode()
+                === $scope->getNode()->getParent();
     }
 
     /**

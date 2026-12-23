@@ -19,6 +19,7 @@
 namespace PHPMD\Node;
 
 use PDepend\Source\AST\ASTClass;
+use PDepend\Source\AST\ASTTraitUseStatement;
 
 /**
  * Wrapper around PHP_Depend's class objects.
@@ -27,4 +28,39 @@ use PDepend\Source\AST\ASTClass;
  */
 class ClassNode extends AbstractTypeNode
 {
+    /**
+     * Returns imported trait methods after class overrides and trait precedence.
+     *
+     * @return list<MethodNode>
+     */
+    public function getImportedTraitMethods(): array
+    {
+        $uses = [];
+        foreach ($this->getNode()->getChildren() as $child) {
+            if ($child instanceof ASTTraitUseStatement) {
+                $uses[] = $child;
+            }
+        }
+
+        $declaredMethods = array_fill_keys(array_map('strtolower', $this->getMethodNames()), true);
+        $methods = [];
+
+        foreach ($uses as $use) {
+            foreach ($use->getAllMethods() as $method) {
+                if (isset($declaredMethods[strtolower($method->getImage())])) {
+                    continue;
+                }
+
+                foreach ($uses as $otherUse) {
+                    if ($otherUse->hasExcludeFor($method)) {
+                        continue 2;
+                    }
+                }
+
+                $methods[] = new MethodNode($method);
+            }
+        }
+
+        return $methods;
+    }
 }

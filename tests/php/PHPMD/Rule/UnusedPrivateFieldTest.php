@@ -368,6 +368,106 @@ class UnusedPrivateFieldTest extends AbstractTestCase
         static::assertSame(['$foo'], $reported);
     }
 
+    public function testRuleDoesNotApplyToPrivateStaticFieldReadInTrait(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$unused'], $reported);
+    }
+
+    public function testRuleDoesNotApplyToFieldsReadInNestedTrait(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$unused'], $reported);
+    }
+
+    public function testRuleAppliesWhenTraitReaderIsOverridden(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value'], $reported);
+    }
+
+    public function testRuleAppliesWhenTraitReaderIsExcludedByPrecedence(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value'], $reported);
+    }
+
+    public function testRuleDoesNotApplyWhenExcludedTraitReaderHasAlias(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame([], $reported);
+    }
+
+    public function testRuleAppliesWhenTraitReaderIsOnlyInherited(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value'], $reported);
+    }
+
+    public function testRuleAppliesWhenTraitReadsFieldOnAnotherObject(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value'], $reported);
+    }
+
+    public function testRuleAppliesWhenClassOverridesConflictingTraitReaders(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value'], $reported);
+    }
+
+    public function testRuleAppliesWhenTraitOnlyReadsNestedClassFields(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame(['$value', '$text'], $reported);
+    }
+
+    public function testRuleDoesNotApplyToFieldsReadInTraitClosure(): void
+    {
+        $reported = [];
+        $rule = new UnusedPrivateField();
+        $rule->setReport($this->getReportCollectingFieldNames($reported));
+        $rule->apply($this->getClass());
+
+        static::assertSame([], $reported);
+    }
+
     /**
      * Returns a report that stores the field name of every reported violation.
      *
